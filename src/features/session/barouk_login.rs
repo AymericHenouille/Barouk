@@ -1,21 +1,35 @@
 use std::time::{Duration, Instant};
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use reqwest::Client;
 use sha2::{Digest, Sha256};
 use url::Url;
 use tiny_http::{Server, Method, Response, StatusCode};
+use serde::Deserialize;
 
 use crate::features::config::barouk_config::BaroukConfig;
 
-pub fn generate_random_secret() -> String {
+fn generate_random_secret() -> String {
     let bytes: [u8; 32] = rand::random();
     URL_SAFE_NO_PAD.encode(bytes)
 }
 
-pub fn generate_code_challenge(verifier: &str) -> String {
+fn generate_code_challenge(verifier: &str) -> String {
     let bytes = verifier.as_bytes();
     let hash = Sha256::digest(bytes);
     URL_SAFE_NO_PAD.encode(hash)
+}
+
+fn extract_value(url: &Url, target_key: &str) -> Option<String> {
+    url.query_pairs()
+        .find(|(key, _)| key == target_key)
+        .map(|(_, value)| value.into_owned())
+}
+
+#[derive(Deserialize)]
+struct TokenResponse {
+    #[serde(rename = "accessToken")]
+    access_token: String,
 }
 
 pub struct BaroukLogin {
@@ -44,7 +58,7 @@ impl BaroukLogin {
 
     pub fn server_url(&self) -> String {
         let port = self.login_port;
-        format!("http://127.0.0.1:{}", port)
+        format!("127.0.0.1:{}", port)
     }
 
     pub fn login_url(&self, server: &Server) -> Result<String, Box<dyn std::error::Error>> {
@@ -70,14 +84,41 @@ impl BaroukLogin {
             let callback_url = Url::parse(&callback)?;
 
             if request.method() != &Method::Get || callback_url.path() != "/callback" {
+                request.respond(Response::empty(StatusCode(404)))?;
+                continue;
+            }
+
+            let code = extract_value(&callback_url, "code");
+            let state = extract_value(&callback_url, "state");
+
+            if code.is_none() || state.as_deref() != Some(&self.state) {
                 request.respond(
-                    Response::empty(StatusCode(404))
+                    Response::from_string("Invalid callback")
+                        .with_status_code(400)
                 )?;
                 continue;
             }
 
-            break "";
+            request.respond(Response::from_string("Authentication received. You can close this window."))?;
+            break code.unwrap();
         };
-        Ok(String::from(code))
+        Ok(code)
+    }
+
+    pub async fn exchange_code(&self, code: &str) -> Result<String, Box<dyn std::error::Error>> {
+        let endpoint = format!("{}/auth/cli/token", self.server_address);
+        let response = Client::builder()
+            .timeout(Duration::from_secs(15))
+            .build()?
+            .post(endpoint)
+            .form(&[
+                ("code", code),
+                ("code_verifier", &self.code_verifier)
+            ])
+            .send()
+            .await?
+            .error_for_status()?;
+        let token_response = response.json::<TokenResponse>().await?;
+        Ok(token_response.access_token)
     }
 }

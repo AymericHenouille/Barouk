@@ -23,23 +23,27 @@ impl SessionManager {
         BaroukSession::from_path(&session_cache_path)
     }
 
-    pub fn login(&self) -> Result<BaroukSession, Box<dyn std::error::Error>> {
+    pub async fn login(&self) -> Result<BaroukSession, Box<dyn std::error::Error>> {
         let barouk_login = BaroukLogin::from_config(&self.config);
         let server_url = barouk_login.server_url();
         let server = Server::http(server_url).map_err(|err| err.to_string())?;
         let login_url = barouk_login.login_url(&server)?;
         open::that(&login_url)?;
         let code = barouk_login.wait_for_code(&server)?;
-        println!("{}", code);
-
-        Err("todo".into())
+        let access_token = barouk_login.exchange_code(&code).await?;
+        let session = BaroukSession::from_token(&access_token);
+        Ok(session)
     }
 
-    pub fn get_token(&self) -> Result<Option<String>, Box<dyn std::error::Error>> {
-        self.load()
-            .or_else(|_| self.login()
-                .and_then(|session| self.save(&session)))
-            .map(|session| session.token)
+    pub async fn get_token(&self) -> Result<Option<String>, Box<dyn std::error::Error>> {
+        if let Ok(session) = self.load() && session.has_unexpired_token() {
+            Ok(session.token)
+        } else {
+            let session = self.login().await?;
+            self.save(&session)?;
+
+            Ok(session.token)
+        }
     }
 
     pub fn save(&self, session: &BaroukSession) -> Result<BaroukSession, Box<dyn std::error::Error>> {
