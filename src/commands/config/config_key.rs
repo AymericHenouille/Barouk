@@ -8,4 +8,10 @@ pub enum ConfigKey {
     ProfileLastName,
     #[value(name = "map.coordinate_cache")]
     MapCoordinateCache,
+    #[value(name = "server.address")]
+    ServerAddress,
+    #[value(name = "server.login_port")]
+    ServerLoginPort,
+    #[value(name = "server.session_cache")]
+    ServerSessionCache,
 }

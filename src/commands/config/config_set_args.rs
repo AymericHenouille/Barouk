@@ -28,6 +28,9 @@ impl Resolver for ConfigSetArgs {
             ConfigKey::ProfileFirstName => config.profile.first_name = value,
             ConfigKey::ProfileLastName => config.profile.last_name = value,
             ConfigKey::MapCoordinateCache => config.map.coordinate_cache = PathBuf::from(value),
+            ConfigKey::ServerAddress => config.server.address = value,
+            ConfigKey::ServerLoginPort => config.server.login_port = value.trim().parse()?,
+            ConfigKey::ServerSessionCache => config.server.session_cache = PathBuf::from(value),
         }
         config_manager.save(&config)
     }

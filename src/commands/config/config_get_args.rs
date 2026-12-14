@@ -22,6 +22,9 @@ impl Resolver for ConfigGetArgs {
             ConfigKey::ProfileFirstName => config.profile.first_name,
             ConfigKey::ProfileLastName => config.profile.last_name,
             ConfigKey::MapCoordinateCache => config.map.coordinate_cache.to_str().unwrap().to_string(),
+            ConfigKey::ServerAddress => config.server.address,
+            ConfigKey::ServerLoginPort => config.server.login_port.to_string(),
+            ConfigKey::ServerSessionCache => config.server.session_cache.to_str().unwrap().to_string(),
         };
         println!("{}", value);
         Ok(())

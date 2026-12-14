@@ -1,0 +1,11 @@
+[profile]
+first_name = "Aymeric"
+last_name = "Hénouille"
+
+[map]
+coordinate_cache = "/Users/aymerichenouille/Library/Application Support/barouk/coordinate.csv"
+
+[server]
+address = "http://localhost:8080"
+login_port = 0
+session_cache = "/Users/aymerichenouille/Library/Application Support/barouk/.session.toml"

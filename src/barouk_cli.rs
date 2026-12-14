@@ -2,6 +2,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 
 use crate::commands::config::config_args::ConfigArgs;
+use crate::commands::login::login_args::LoginArgs;
 use crate::commands::map::map_args::MapArgs;
 use crate::features::config::barouk_config::{BaroukConfigManager};
 use crate::features::resolver::Resolver;
@@ -9,7 +10,8 @@ use crate::features::resolver::Resolver;
 #[derive(Subcommand)]
 pub enum BaroukCommand {
     Config(ConfigArgs),
-    Map(MapArgs)
+    Map(MapArgs),
+    Login(LoginArgs),
 }
 
 #[derive(Parser)]
@@ -29,6 +31,7 @@ impl Resolver for BaroukCli {
         match &self.command {
             BaroukCommand::Config(args) => args.resolve(config_manager).await, 
             BaroukCommand::Map(args) => args.resolve(config_manager).await,
+            BaroukCommand::Login(args) => args.resolve(config_manager).await,
         }
     }
 }

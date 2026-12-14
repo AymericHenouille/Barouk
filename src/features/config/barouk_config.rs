@@ -4,6 +4,7 @@ use std::error;
 use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
+use crate::features::config::barouk_config_server::BaroukConfigServer;
 use crate::{
     barouk_cli::BaroukCli,
     features::config::{
@@ -16,11 +17,15 @@ use crate::{
 pub struct BaroukConfig {
     pub profile: BaroukConfigProfile,
     pub map: BaroukConfigMap,
+    pub server: BaroukConfigServer,
 }
 
 impl Display for BaroukConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        writeln!(f, "{}", self.profile)
+        writeln!(f, "{}", self.profile)?;
+        writeln!(f, "{}", self.map)?;
+        writeln!(f, "{}", self.server)?;
+        Ok(())
     }
 }
 
