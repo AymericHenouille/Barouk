@@ -12,8 +12,8 @@ impl Resolver for LoginArgs {
     async fn resolve(&self, config_manager: &mut BaroukConfigManager) -> Result<(), Box<dyn std::error::Error>> {
         let config = config_manager.load().unwrap_or_default();
         let session_manager = SessionManager::from_config(&config);
-        let token = session_manager.get_token().await?;
-        println!("{:?}", token);
+        let session = session_manager.login().await?;
+        session_manager.save(&session)?;
         Ok(())
     }
 }

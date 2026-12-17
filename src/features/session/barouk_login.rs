@@ -74,6 +74,10 @@ impl BaroukLogin {
         Ok(login_url.as_str().to_string())
     }
 
+    pub fn logout_url(&self) -> String {
+        format!("{}/logout", self.server_address)
+    }
+
     pub fn wait_for_code(&self, server: &Server) -> Result<String, Box<dyn std::error::Error>> {
         let timeout_msg = "Authentication timeout";
         let deadline = Instant::now() + Duration::from_secs(300);
