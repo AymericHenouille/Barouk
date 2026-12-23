@@ -1,1 +1,10 @@
 pub mod speakers_widget;
+pub mod speech_widget;
+pub mod speaker_info_widget;
+pub mod speech_info_widget;
+pub mod popup;
+pub mod handle_key;
+pub mod table_widget;
+pub mod info_list_widget;
+pub mod info_widget_factory;
+pub mod input_widget;

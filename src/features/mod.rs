@@ -5,3 +5,4 @@ pub mod resolver;
 pub mod speech;
 pub mod speaker;
 pub mod session;
+pub mod template;

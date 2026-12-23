@@ -1,6 +1,6 @@
 use clap::Args;
 
-use crate::features::app::show_widget_app::ShowWidgetApp;
+use crate::features::app::basic_app::BasicApp;
 use crate::features::app::widget::speakers_widget::SpeakersWidget;
 use crate::features::config::barouk_config::{BaroukConfig, BaroukConfigManager};
 use crate::features::resolver::Resolver;
@@ -36,8 +36,10 @@ impl Resolver for SpeakerGetArgs {
     async fn resolve(&self, config_manager: &mut BaroukConfigManager) -> Result<(), Box<dyn std::error::Error>> {
         let config = config_manager.load().unwrap_or_default();
         let speakers = self.get_speakers(&config).await?;
+
         let widget = SpeakersWidget::from_speakers(speakers);
-        ShowWidgetApp::from_widget(widget).run_app()?; 
+        BasicApp::from_widget(widget).run_app()?; 
+        
         Ok(())
     }
 }

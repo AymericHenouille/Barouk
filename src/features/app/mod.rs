@@ -1,2 +1,4 @@
 pub mod widget;
-pub mod show_widget_app;
+pub mod basic_app;
+pub mod resolve_app;
+pub mod resolve_widget;

@@ -3,17 +3,21 @@ use std::io::Result;
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use ratatui::{DefaultTerminal, Frame, widgets::{Widget}};
 
-pub struct ShowWidgetApp<W> 
+use crate::features::app::widget::handle_key::HandleKey;
+
+pub struct BasicApp<W> 
 where
-    for <'a> &'a W: Widget,
+    for <'a> &'a mut W: Widget,
+    W: HandleKey,
 {
     exit: bool,
     widget: W
 }
 
-impl<W> ShowWidgetApp<W> 
+impl<W> BasicApp<W> 
 where
-    for <'a> &'a W: Widget,
+    for <'a> &'a mut W: Widget,
+    W: HandleKey,
 {
     pub fn from_widget(widget: W) -> Self {
         Self {
@@ -39,8 +43,8 @@ where
         Ok(())
     }
 
-    fn draw(&self, frame: &mut Frame) {
-        frame.render_widget(&self.widget, frame.area());
+    fn draw(&mut self, frame: &mut Frame) {
+        frame.render_widget(&mut self.widget, frame.area());
     }
 
     fn handle_events(&mut self) -> Result<()> {
@@ -54,8 +58,9 @@ where
     }
 
     fn handle_key_event(&mut self, event: KeyEvent) {
-        if let KeyCode::Char('q') = event.code { 
-            self.exit() 
+        match event.code {
+            KeyCode::Char('q') => self.exit(),
+            _ => self.widget.handle_key_event(event),
         }
     }
 } 
