@@ -20,24 +20,28 @@ impl<S: Screen> AppRunner<S> {
     }
 
     fn run(&mut self, terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> Result<()> {
+        self.screen.init();
         while !self.exit {
             terminal.draw(|frame| self.screen.render(frame))?;   
-            if let Ok(keep_running) = self.handle_events() && !keep_running {
+            self.handle_events()?;
+            if self.screen.should_stop() {
                 self.stop();
             }
         }
+        self.screen.stop();
         Ok(())
     }
 
-    fn handle_events(&mut self) -> Result<bool> {
+    fn handle_events(&mut self) -> Result<()> {
         match event::read()? {
             event::Event::Key(key_event) if key_event.kind == KeyEventKind::Press => self.handle_key_event(key_event),
-            _ => Ok(true),
+            _ => Ok(()),
         }
     }
 
-    fn handle_key_event(&mut self, key_event: KeyEvent) -> Result<bool> {
-        self.screen.handle_events(key_event)
+    fn handle_key_event(&mut self, key_event: KeyEvent) -> Result<()> {
+        self.screen.handle_events(key_event);
+        Ok(())
     }
 
     pub fn stop(&mut self) {
